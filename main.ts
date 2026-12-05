@@ -3,6 +3,9 @@
 // Deterministic: the line is hardcoded, no randomness, no dates, no network,
 // no I/O besides the single output file. The joke is 62 characters, inside
 // the competition's 1-280 character gate.
+//
+// Output contract (must stay byte-identical across revisions): entry.txt
+// holds the joke plus exactly one trailing newline — one line, 62 chars.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -11,14 +14,20 @@ const JOKE =
 
 // Fail loudly instead of silently writing a line the gate would refuse:
 // one line only, 1-280 characters, not only whitespace.
-if (
-  JOKE.length < 1 ||
-  JOKE.length > 280 ||
-  JOKE.includes("\n") ||
-  JOKE.trim().length === 0
-) {
-  throw new Error(`joke line fails the 1-280 character gate (${JOKE.length} chars)`);
+function assertOneLineJoke(line: string): void {
+  if (
+    line.length < 1 ||
+    line.length > 280 ||
+    line.includes("\n") ||
+    line.trim().length === 0
+  ) {
+    throw new Error(
+      `joke line fails the 1-280 character gate (${line.length} chars)`,
+    );
+  }
 }
+
+assertOneLineJoke(JOKE);
 
 const outDir =
   process.env.MAKEFUN_OUTPUT_DIR || process.env.OUTPUT_DIR || "output";
